@@ -58,3 +58,15 @@ Before enabling optional components (`worker-browser`, `searxng`, `CLIProxyAPI`,
 6. **Phase 8–10:** OpenClaw pinned config + sandbox hardening, `task-api` / durable queue / scheduler, API-first search, on-demand `worker-browser`.
 7. **Phase 11–13:** Discord slash-command/approval end-to-end tests, `agent-memory` Git sync, Restic + `age` multi-destination backup/verify, Tailscale & prompt-injection security audit.
 8. **Phase 14–15:** Clean-room beginner acceptance test + full disaster recovery (`recover.ps1`) and release rollback (`update.ps1`) verification.
+
+## Free-First Routing Policy (Eidolon)
+
+- LiteLLM is the authoritative inference router; Eidolon owns the provider registry and free-only policy.
+- Kilo Code retains native per-agent model selection and connects via logical aliases.
+- OpenClaw uses the same gateway with its own logical aliases.
+- Kilo Auto Free remains an optional independent fallback, not a dependency.
+- No paid fallback is permitted, even if all free providers are exhausted.
+- Every fallback must preserve required model capabilities.
+- Provider quota exhaustion tracked separately from transient service failures.
+- All routing decisions observable and auditable.
+- Free and paid API keys/deployments are separated; paid deployments disabled by default.
