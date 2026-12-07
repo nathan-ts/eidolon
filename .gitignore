@@ -1,0 +1,53 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.age
+secrets/
+credentials/
+*secret*
+!*secrets-broker*
+!*secrets-and-vault*
+!*collect-secrets*
+
+# Local deployment state & operator scratch
+.local/
+*.log
+*.tmp
+
+# Terraform state and sensitive variable files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+tfplan
+*.tfplan
+
+# Browser profiles, cookies, and runtime artifacts
+cookies/
+profiles/
+playwright-state/
+artifacts/
+uploads/
+backups/
+
+# Python / Node / OS / Editor
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+!.vscode/extensions.json
