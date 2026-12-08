@@ -16,7 +16,52 @@ Some setup steps cannot—and should not—be automated by scripts or AI agents:
   - Check **Governance & Administration -> Limits, Quotas and Usage** in the Console to confirm Always Free A1 (`VM.Standard.A1.Flex`) and Vault limits in your tenancy.
   - Do **not** upgrade to a paid plan or enable billable services without understanding compartment quotas and budget alerts.
 - **Local CLI authorization:** Install OCI CLI on Windows and run `oci session authenticate` (or configure API signing key via `oci setup config` without sharing private keys).
-- **Revocation / rotation:** Revoke API signing keys or end CLI sessions in OCI Console -> Profile -> My Profile -> Tokens and Keys.
+- **CLI setup (API signing key method):**
+  1. Generate an RSA key pair:
+     ```bash
+     mkdir -p ~/.oci
+     openssl genrsa -out ~/.oci/oci_api_key.pem 2048
+     openssl rsa -pubout -in ~/.oci/oci_api_key.pem -out ~/.oci/oci_api_key_public.pem
+     chmod 600 ~/.oci/oci_api_key.pem
+     ```
+  2. Upload the public key in OCI Console → **Profile → My Profile → API Keys → Add API Key**.
+  3. Copy the displayed **fingerprint** into `terraform.tfvars`.
+  4. Set `private_key_path` in `terraform.tfvars` to `~/.oci/oci_api_key.pem`.
+  5. Verify with: `oci iam region list --auth api_key`
+- **CLI setup (session token method, recommended for operator machine):**
+  1. Run `oci session authenticate` (opens browser OAuth flow).
+  2. Session token stored in `~/.oci/config` and `~/.oci/sessions/DEFAULT/`.
+  3. Verify with: `oci iam region list --auth security_token`
+### Terraform Setup (Phase 3)
+
+After completing OCI account setup and CLI authentication:
+
+1. **Copy the template:**
+   ```bash
+   cp infrastructure/terraform/terraform.tfvars.example infrastructure/terraform/terraform.tfvars
+   ```
+2. **Fill in values** (see `terraform.tfvars.example` for all fields):
+   - `tenancy_ocid`, `user_ocid` — from OCI Console
+   - `fingerprint` — from uploaded API key
+   - `private_key_path` — path to your OCI API private key PEM
+   - `region` — your home region (e.g., `ca-toronto-1`)
+   - `compartment_id` — use tenancy OCID for root compartment
+   - `ssh_public_key` — your SSH public key (`cat ~/.ssh/id_ed25519.pub`)
+   - `tailscale_auth_key` — one-time auth key from Tailscale Admin Console
+3. **Initialize Terraform:**
+   ```bash
+   cd infrastructure/terraform
+   terraform init
+   ```
+4. **Review the plan (no changes made):**
+   ```bash
+   terraform plan
+   ```
+5. **Apply (requires explicit approval):**
+   ```bash
+   terraform apply
+   ```
+   > **Approval gate:** Review the plan output carefully before typing `yes`. This creates cloud resources (VM, VCN, Vault, IAM). No money is spent on Always Free tier, but Oracle can reclaim idle VMs.
 
 ### 2. GitHub
 - **Purpose:** Private repository for platform code + separate private `agent-memory` repository for shared Markdown notes.
