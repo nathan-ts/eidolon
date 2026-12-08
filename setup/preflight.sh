@@ -43,11 +43,16 @@ else
     all_ok=false
 fi
 
+# Detect WSL (WSL1 or WSL2)
+is_wsl=false
+if grep -qi microsoft /proc/version 2>/dev/null || [[ "$(uname -r)" == *microsoft* ]] || [[ "$(uname -r)" == *WSL* ]]; then
+    is_wsl=true
+fi
+
 # Required CLI tools
 tools=(
     "Terraform:terraform:https://developer.hashicorp.com/terraform/downloads"
     "OCI CLI:oci:https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/cliinstall.htm"
-    "Tailscale:tailscale:https://tailscale.com/download/windows"
     "age:age:https://github.com/FiloSottile/age#installation"
     "Restic:restic:https://restic.readthedocs.io/en/latest/020_installation.html"
 )
@@ -62,6 +67,22 @@ for entry in "${tools[@]}"; do
         all_ok=false
     fi
 done
+
+# Tailscale: on WSL, Windows Tailscale provides the connection
+if [[ "$is_wsl" == "true" ]]; then
+    echo -e "${CYAN}[INFO]${NC} WSL detected — Tailscale runs on the Windows host, not inside WSL."
+    echo "  WSL1 shares Windows's network stack, so tailnet services are already reachable."
+    echo "  Install Tailscale on Windows: https://tailscale.com/download/windows"
+    echo "  Then run 'tailscale status' in PowerShell to verify enrollment."
+else
+    if command -v tailscale >/dev/null 2>&1; then
+        write_status "Tailscale" "true"
+    else
+        write_status "Tailscale" "false"
+        echo "  Install: https://tailscale.com/download/windows"
+        all_ok=false
+    fi
+fi
 
 # Optional tools
 if command -v docker >/dev/null 2>&1; then
@@ -110,8 +131,12 @@ test_tailscale_enrolled() {
 manual_checks=(
     "OCI account + home region selected and OCI CLI authenticated|test_oci_auth|Run \`oci session authenticate\`"
     "Discord bot application created, bot added to private server, bot token saved locally|__always_false|Create bot at https://discord.com/developers/applications"
-    "Tailscale tailnet created; Windows PC and Android phone enrolled|test_tailscale_enrolled|Run \`tailscale up\` on each device"
 )
+
+# Only check Tailscale enrollment if not in WSL (Windows Tailscale handles it)
+if [[ "$is_wsl" != "true" ]]; then
+    manual_checks+=("Tailscale tailnet created; Windows PC and Android phone enrolled|test_tailscale_enrolled|Run \`tailscale up\` on each device")
+fi
 
 __always_false() { return 1; }
 
