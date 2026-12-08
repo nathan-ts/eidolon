@@ -1,6 +1,6 @@
 # Self-Hosted Personal Agent Platform
 
-> **Status:** Phase 1 Scaffold (`v0.1.0`) — Local setup check (`preflight.sh`), documentation, and project structure are ready. Cloud provisioning, container services, and recovery scripts will be built in subsequent phases.
+> **Status:** Phase 1 Scaffold (`v0.1.0`) — Local setup check (`preflight.ps1` / `preflight.sh`), documentation, and project structure are ready. Cloud provisioning, container services, and recovery scripts will be built in subsequent phases.
 
 > **IMPORTANT APPROVAL & COST WARNING**
 > Nothing in this repository creates cloud servers, spends money, or opens public internet ports automatically. Creating cloud infrastructure (`terraform apply`), turning on paid AI models, or exposing public endpoints **always requires your explicit approval** first.
