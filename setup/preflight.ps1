@@ -75,8 +75,10 @@ foreach ($f in $requiredFiles) {
     if (-not $exists) { $allOk = $false }
 }
 
-# Required manual setup flags (cannot be fully scripted)
-function Test-OCI-Auth {
+function Test-Discord-Bot-Setup {
+    $response = Read-Host "Have you completed Discord bot setup? (y/N)"
+    return ($response -eq "y" -or $response -eq "Y")
+}
     $oci = Get-Command "oci" -ErrorAction SilentlyContinue
     if (-not $oci) { return $false }
     return (Test-Path (Join-Path $env:USERPROFILE ".oci" "config"))
@@ -91,7 +93,7 @@ Write-Host ""
 Write-Host "Required manual setup (account owner steps):" -ForegroundColor Yellow
 $manualChecks = @(
     @{ Label = "OCI account + home region selected and OCI CLI authenticated"; Check = { Test-OCI-Auth }; Hint = "Run `oci session authenticate`" },
-    @{ Label = "Discord bot application created, bot added to private server, bot token saved locally"; Check = { $false }; Hint = "Create bot at https://discord.com/developers/applications" },
+    @{ Label = "Discord bot application created, bot added to private server, bot token saved locally"; Check = { Test-Discord-Bot-Setup }; Hint = "Create bot at https://discord.com/developers/applications" },
     @{ Label = "Tailscale tailnet created; Windows PC and Android phone enrolled"; Check = { Test-Tailscale-Enrolled }; Hint = "Run `tailscale up` on each device" }
 )
 $manualMissing = 0

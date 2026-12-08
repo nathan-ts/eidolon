@@ -116,7 +116,10 @@ done
 echo ""
 echo -e "${YELLOW}Required manual setup (account owner steps):${NC}"
 
-test_oci_auth() {
+test_discord_bot_setup() {
+    read -r -p "Have you completed Discord bot setup? (y/N): " response
+    [[ "$response" == "y" || "$response" == "Y" ]]
+}
     if ! command -v oci >/dev/null 2>&1; then return 1; fi
     if [[ -f "${HOME}/.oci/config" ]]; then return 0; fi
     return 1
@@ -130,15 +133,13 @@ test_tailscale_enrolled() {
 
 manual_checks=(
     "OCI account + home region selected and OCI CLI authenticated|test_oci_auth|Run \`oci session authenticate\`"
-    "Discord bot application created, bot added to private server, bot token saved locally|__always_false|Create bot at https://discord.com/developers/applications"
+    "Discord bot application created, bot added to private server, bot token saved locally|test_discord_bot_setup|Create bot at https://discord.com/developers/applications"
 )
 
 # Only check Tailscale enrollment if not in WSL (Windows Tailscale handles it)
 if [[ "$is_wsl" != "true" ]]; then
     manual_checks+=("Tailscale tailnet created; Windows PC and Android phone enrolled|test_tailscale_enrolled|Run \`tailscale up\` on each device")
 fi
-
-__always_false() { return 1; }
 
 manual_missing=0
 for entry in "${manual_checks[@]}"; do
