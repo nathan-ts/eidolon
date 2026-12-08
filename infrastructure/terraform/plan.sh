@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # infrastructure/terraform/plan.sh
-# Runs terraform plan, saves binary plan + timestamped text output.
+# Runs terraform plan, saves binary plan + timestamped text output to plans/.
 # Usage: ./plan.sh
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+PLANS_DIR="$SCRIPT_DIR/plans"
+mkdir -p "$PLANS_DIR"
+
 TIMESTAMP=$(date +"%Y%m%d-%H%M%S")
-PLAN_FILE="plan-${TIMESTAMP}.tfplan"
-TEXT_FILE="plan-${TIMESTAMP}.txt"
+PLAN_FILE="$PLANS_DIR/plan-${TIMESTAMP}.tfplan"
+TEXT_FILE="$PLANS_DIR/plan-${TIMESTAMP}.txt"
 
 echo "=== Terraform Plan ==="
 echo "Timestamp: $TIMESTAMP"
@@ -27,4 +30,7 @@ echo "  Binary: $PLAN_FILE"
 echo "  Text:   $TEXT_FILE"
 echo ""
 echo "To apply: terraform apply $PLAN_FILE"
-echo "To commit: git add $PLAN_FILE $TEXT_FILE && git commit -m 'Terraform plan $TIMESTAMP'"
+echo "To commit: git add $TEXT_FILE && git commit -m 'Terraform plan $TIMESTAMP'"
+echo ""
+echo "=== Apply ==="
+terraform apply "$PLAN_FILE"

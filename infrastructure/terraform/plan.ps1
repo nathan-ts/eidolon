@@ -1,5 +1,5 @@
 # infrastructure/terraform/plan.ps1
-# Runs terraform plan, saves binary plan + timestamped text output.
+# Runs terraform plan, saves binary plan + timestamped text output to plans/.
 # Usage: .\plan.ps1
 
 [CmdletBinding()]
@@ -10,9 +10,12 @@ $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $scriptDir
 
+$plansDir = Join-Path $scriptDir "plans"
+if (-not (Test-Path $plansDir)) { New-Item -ItemType Directory -Path $plansDir | Out-Null }
+
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$planFile = "plan-$timestamp.tfplan"
-$textFile = "plan-$timestamp.txt"
+$planFile = Join-Path $plansDir "plan-$timestamp.tfplan"
+$textFile = Join-Path $plansDir "plan-$timestamp.txt"
 
 Write-Host "=== Terraform Plan ===" -ForegroundColor Cyan
 Write-Host "Timestamp: $timestamp"
@@ -30,4 +33,7 @@ Write-Host "  Binary: $planFile"
 Write-Host "  Text:   $textFile"
 Write-Host ""
 Write-Host "To apply: terraform apply $planFile"
-Write-Host "To commit: git add $planFile $textFile; git commit -m 'Terraform plan $timestamp'"
+Write-Host "To commit: git add $textFile; git commit -m 'Terraform plan $timestamp'"
+Write-Host ""
+Write-Host "=== Apply ===" -ForegroundColor Cyan
+terraform apply $planFile
