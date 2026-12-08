@@ -33,7 +33,33 @@ Some setup steps cannot—and should not—be automated by scripts or AI agents:
   1. Run `oci session authenticate` (opens browser OAuth flow).
   2. Session token stored in `~/.oci/config` and `~/.oci/sessions/DEFAULT/`.
   3. Verify with: `oci iam region list --auth security_token`
-### Terraform Setup (Phase 3)
+### Windows Prerequisites via Chocolatey (Recommended)
+
+Install all required tools on Windows using [Chocolatey](https://chocolatey.org/install):
+
+```powershell
+# Install Chocolatey (run as Administrator)
+Set-ExecutionPolicy Bypass -Scope Process -Force
+[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+
+# Install required tools
+choco install git -y
+choco install terraform -y
+choco install oci-cli -y
+choco install tailscale -y
+choco install age -y
+choco install restic -y
+
+# Optional
+choco install docker-desktop -y
+choco install python312 -y
+```
+
+Verify installation:
+```powershell
+.\setup\preflight.ps1
+```
 
 After completing OCI account setup and CLI authentication:
 
