@@ -85,13 +85,6 @@ else
 fi
 
 # Optional tools
-if command -v docker >/dev/null 2>&1; then
-    write_status "Docker (optional, local dev)" "true"
-else
-    write_status "Docker (optional, local dev)" "false"
-    echo "  Optional for WSL dev; required on OCI VM only."
-fi
-
 if command -v python3 >/dev/null 2>&1; then
     write_status "Python 3.12+ (optional)" "true"
 else

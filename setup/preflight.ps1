@@ -57,10 +57,6 @@ foreach ($tool in $tools) {
 }
 
 # Optional tools
-$dockerOk = Test-CommandExists "docker"
-Write-Status "Docker (optional, local dev)" $dockerOk
-if (-not $dockerOk) { Write-Host "  Optional for Windows dev; required on OCI VM only." }
-
 $pythonOk = Test-CommandExists "python"
 Write-Status "Python 3.12+ (optional)" $pythonOk
 if (-not $pythonOk) { Write-Host "  Optional for Windows; required on OCI VM." }
