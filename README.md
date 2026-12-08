@@ -1,6 +1,6 @@
 # Self-Hosted Personal Agent Platform
 
-> **Status:** Phase 1 Scaffold (`v0.1.0`) — Local setup check (`preflight.ps1`), documentation, and project structure are ready. Cloud provisioning, container services, and recovery scripts will be built in subsequent phases.
+> **Status:** Phase 1 Scaffold (`v0.1.0`) — Local setup check (`preflight.sh`), documentation, and project structure are ready. Cloud provisioning, container services, and recovery scripts will be built in subsequent phases.
 
 > **IMPORTANT APPROVAL & COST WARNING**
 > Nothing in this repository creates cloud servers, spends money, or opens public internet ports automatically. Creating cloud infrastructure (`terraform apply`), turning on paid AI models, or exposing public endpoints **always requires your explicit approval** first.
@@ -79,7 +79,7 @@ See [`docs/service-signups.md`](docs/service-signups.md) for step-by-step instru
 Your Windows PC is the control, setup, and recovery machine (no Linux VM or WSL is required for normal operation):
 
 - **OS:** Windows 10 or Windows 11 (64-bit) with built-in **Windows PowerShell 5.1+** (or PowerShell 7+).
-- **Software checked by `preflight.ps1`:**
+- **Software checked by `preflight.sh`:**
   - `git` (version control)
   - `terraform` (cloud infrastructure provisioning)
   - `oci` (Oracle Cloud CLI)
@@ -95,17 +95,17 @@ Your Windows PC is the control, setup, and recovery machine (no Linux VM or WSL 
 1. **Open PowerShell** in this repository folder (for example, `cd C:\path\to\eidolon`).
 2. **Run the read-only preflight check** (makes no changes, creates no cloud resources):
    ```powershell
-   .\setup\preflight.ps1
+   .\setup\preflight.sh
    ```
    This inspects your OS, PowerShell version, disk space, and installed tools, and tells you exactly what is missing.
 3. **Follow the account signup checklist** in [`docs/service-signups.md`](docs/service-signups.md).
 4. **Launch the guided setup wizard** (Phase 1 currently runs preflight and shows upcoming phases; provisioning phases will prompt for confirmation once implemented in Phases 3+):
    ```powershell
-   .\setup\setup.ps1
+   .\setup\setup.sh
    ```
    To preview what the wizard will check without changing anything:
    ```powershell
-   .\setup\setup.ps1 -WhatIf
+   .\setup\setup.sh -WhatIf
    ```
 
 ---
@@ -122,10 +122,10 @@ Your Windows PC is the control, setup, and recovery machine (no Linux VM or WSL 
 
 ## 8. Teardown (How to Stop & Delete Cloud Resources)
 
-*(Full automated script `.\setup\destroy.ps1` will be delivered with Terraform in Phase 3.)*
+*(Full automated script `.\setup\destroy.sh` will be delivered with Terraform in Phase 3.)*
 
 When you want to delete all Oracle Cloud resources created by this project:
-1. Run `.\setup\destroy.ps1` (or `terraform destroy` inside `infrastructure/terraform/`) and review the exact list of resources to be deleted.
+1. Run `.\setup\destroy.sh` (or `terraform destroy` inside `infrastructure/terraform/`) and review the exact list of resources to be deleted.
 2. Confirm destruction explicitly when prompted.
 3. Log in to the [Oracle Cloud Console](https://cloud.oracle.com/) and verify that the Compute instance, Boot Volume, VCN, and Vault secrets show as **Terminated / Deleted** so no orphaned storage or resources remain.
 
@@ -133,11 +133,11 @@ When you want to delete all Oracle Cloud resources created by this project:
 
 ## 9. Disaster Recovery (Rebuilding After VM Loss)
 
-*(Full automated script `.\setup\recover.ps1` will be delivered in Phase 12/15.)*
+*(Full automated script `.\setup\recover.sh` will be delivered in Phase 12/15.)*
 
 Because Oracle can reclaim an idle Always Free VM, recovery assumes the old VM and its disk are completely gone:
 1. Sign in to **Bitwarden** to retrieve your Restic repository password and your `age` private recovery key (never stored on the server).
 2. Authenticate your Windows PC to **OCI** and **Tailscale**.
-3. Run `.\setup\recover.ps1` and pick a backup source (**Google Drive**, **MEGA/Koofr**, or your **Windows local backup**).
+3. Run `.\setup\recover.sh` and pick a backup source (**Google Drive**, **MEGA/Koofr**, or your **Windows local backup**).
 4. Review and approve the Terraform plan to recreate the OCI VM, network, and Vault.
 5. The recovery workflow restores your encrypted secrets into the new OCI Vault, restores PostgreSQL and OpenClaw memory/state, re-enrolls Tailscale, and runs smoke tests before reporting success.
