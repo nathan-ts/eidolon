@@ -110,6 +110,6 @@ Some setup steps cannot—and should not—be automated by scripts or AI agents:
 - **Revocation:** Revoke keys in OpenRouter -> Settings -> Keys.
 
 ### 12. Optional Extra Providers
-- **Mistral:** <https://console.mistral.ai/> (check current Experiment/free tier eligibility and whether phone verification is required).
+- **Mistral:** <https://console.mistral.ai/> (disabled as of Nov 2026 as free usage was removed).
 - **Kilo Gateway:** <https://app.kilo.ai/> (verify current free routes and privacy terms; do not assume paid Kilo Pass).
 - **Cloudflare Tunnel (Public Ingress — Disabled by Default):** <https://dash.cloudflare.com/> — only set up if you explicitly approve an external webhook requirement and complete a separate security review.

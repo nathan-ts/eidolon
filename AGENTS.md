@@ -1,6 +1,6 @@
 # AGENTS.md — Coding Agent Operating Rules
 
-This repository implements the self-hosted personal agent platform specified in `tech-specs.md`. Section 21 ("Authoritative project decisions and precedence") of `tech-specs.md` wins if any earlier section conflicts.
+This repository implements the self-hosted personal agent platform. The authoritative spec lives in the separate working directory (`/home/nathan/9muses/tech-specs.md`) and is not tracked here; only implemented, tested, and shipped work is recorded in this repo.
 
 ## Mandatory Architecture Decisions (Do Not Reverse)
 
@@ -17,7 +17,7 @@ This repository implements the self-hosted personal agent platform specified in 
 
 ## Required Coding-Agent Rules
 
-1. **Inspect first:** Read `tech-specs.md`, this `AGENTS.md`, `docs/decision-log.md`, and existing repository files before making edits.
+1. **Inspect first:** Read this `AGENTS.md`, `docs/decision-log.md`, and existing repository files before making edits.
 2. **Plan before infra changes:** Produce a phased implementation plan with dependencies and acceptance tests before broad changes or infrastructure edits.
 3. **Verify official docs:** Verify provider endpoints, model IDs, free-tier terms, OCI Always Free limits, and OpenClaw/LiteLLM features against current official documentation. Record the date checked and source URL in `docs/decision-log.md` or `docs/provider-matrix.md`.
 4. **Never invent credentials or capabilities:** Mark unverified items as unverified rather than guessing.
