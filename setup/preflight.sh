@@ -109,13 +109,15 @@ done
 echo ""
 echo -e "${YELLOW}Required manual setup (account owner steps):${NC}"
 
-test_discord_bot_setup() {
-    read -r -p "Have you completed Discord bot setup? (y/N): " response
-    [[ "$response" == "y" || "$response" == "Y" ]]
-}
+test_oci_auth() {
     if ! command -v oci >/dev/null 2>&1; then return 1; fi
     if [[ -f "${HOME}/.oci/config" ]]; then return 0; fi
     return 1
+}
+
+test_discord_bot_setup() {
+    read -r -p "Have you completed Discord bot setup? (y/N): " response
+    [[ "$response" == "y" || "$response" == "Y" ]]
 }
 
 test_tailscale_enrolled() {
