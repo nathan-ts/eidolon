@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # setup/setup.sh
-# Guided first-run wizard skeleton for Unix (WSL/Linux/macOS).
-# Does not provision cloud resources or collect secrets; validates environment and outlines next steps.
+# Single entry point for the Personal Agent Platform setup wizard.
+# Orchestrates: preflight → authenticate → collect-secrets.
+# Does not provision cloud resources. Never collects or prints secrets.
 set -euo pipefail
 
 RED='\033[0;31m'
@@ -34,12 +35,32 @@ echo -e "${GREEN}Repository layout OK.${NC}"
 
 # 2. Run preflight
 echo ""
-echo -e "${CYAN}Running preflight checks...${NC}"
+echo -e "${CYAN}Step 1/3: Running preflight checks...${NC}"
 if ! bash "$repo_root/setup/preflight.sh"; then
     echo -e "${YELLOW}Preflight reported missing prerequisites. Resolve before continuing.${NC}"
+    read -r -p "Continue anyway? (y/N): " cont
+    if [[ "$cont" != "y" && "$cont" != "Y" ]]; then
+        exit 1
+    fi
 fi
 
-# 3. Prompt for OCI home region (non-secret)
+# 3. Authenticate OCI CLI
+echo ""
+echo -e "${CYAN}Step 2/3: OCI authentication...${NC}"
+if ! bash "$repo_root/setup/authenticate.sh"; then
+    echo -e "${YELLOW}Authentication failed. Complete manual setup first.${NC}"
+    exit 1
+fi
+
+# 4. Collect secrets
+echo ""
+echo -e "${CYAN}Step 3/3: Collect secrets...${NC}"
+if ! bash "$repo_root/setup/collect-secrets.sh"; then
+    echo -e "${YELLOW}Secret collection failed.${NC}"
+    exit 1
+fi
+
+# 5. Prompt for OCI home region (non-secret)
 echo ""
 read -r -p "Enter your OCI Home Region (e.g. ca-toronto-1) [leave blank to skip]: " region || true
 if [[ -n "${region}" ]]; then
@@ -47,14 +68,7 @@ if [[ -n "${region}" ]]; then
     echo "Store this in your deployment notes; do not commit secrets."
 fi
 
-# 4. Manual steps reminder
 echo ""
-echo -e "${YELLOW}Manual steps required before provisioning:${NC}"
-echo "  - OCI account + home region selection (docs/service-signups.md #1)"
-echo "  - GitHub repo + deploy key/PAT (docs/service-signups.md #2)"
-echo "  - Discord bot application + token (docs/service-signups.md #3)"
-echo "  - Tailscale tailnet + auth key (docs/service-signups.md #4)"
-echo "  - Bitwarden recovery vault (docs/service-signups.md #5)"
-echo ""
-echo -e "${CYAN}Next: run setup/authenticate.sh after manual accounts are ready.${NC}"
-echo -e "${NC}No cloud resources were created and no secrets were collected by this wizard."
+echo -e "${GREEN}Setup wizard complete.${NC}"
+echo -e "${CYAN}Next: Phase 3 — Terraform provisioning (requires human approval).${NC}"
+echo "No cloud resources were created and no secrets were collected by this wizard."
