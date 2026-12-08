@@ -22,7 +22,7 @@ if (-not (Get-Command "oci" -ErrorAction SilentlyContinue)) {
 }
 
 try {
-    $null = oci iam region list 2>&1
+    $null = oci iam region list --auth security_token 2>&1
     Write-Host "OCI CLI authenticated." -ForegroundColor Green
 } catch {
     Write-Host "OCI CLI not authenticated. Run 'oci session authenticate' first." -ForegroundColor Yellow

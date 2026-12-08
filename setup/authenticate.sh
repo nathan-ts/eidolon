@@ -24,7 +24,7 @@ if ! command -v oci >/dev/null 2>&1; then
     exit 1
 fi
 
-if ! oci iam region list >/dev/null 2>&1; then
+if ! oci iam region list --auth security_token >/dev/null 2>&1; then
     echo -e "${YELLOW}OCI CLI not authenticated. Run 'oci session authenticate' first.${NC}"
     exit 1
 fi
