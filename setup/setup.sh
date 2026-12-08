@@ -41,7 +41,7 @@ fi
 
 # 3. Prompt for OCI home region (non-secret)
 echo ""
-read -r -p "Enter your OCI Home Region (e.g. us-ashburn-1) [leave blank to skip]: " region || true
+read -r -p "Enter your OCI Home Region (e.g. ca-toronto-1) [leave blank to skip]: " region || true
 if [[ -n "${region}" ]]; then
     echo -e "${GREEN}Recorded home region: $region${NC}"
     echo "Store this in your deployment notes; do not commit secrets."

@@ -34,7 +34,7 @@ if ($LASTEXITCODE -ne 0) {
 
 # 3. Prompt for OCI home region (non-secret)
 Write-Host ""
-$region = Read-Host "Enter your OCI Home Region (e.g. us-ashburn-1) [leave blank to skip]"
+$region = Read-Host "Enter your OCI Home Region (e.g. ca-toronto-1) [leave blank to skip]"
 if ($region) {
     Write-Host ("Recorded home region: {0}" -f $region) -ForegroundColor Green
     Write-Host "Store this in your deployment notes; do not commit secrets." -ForegroundColor DarkGray
