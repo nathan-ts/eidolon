@@ -22,7 +22,7 @@ Commit and push agent-memory changes whenever meaningful updates are made. Do no
 6. **Secrets:** OCI Vault is the live source of truth, accessed via VM Instance Principal + Dynamic Group + least-privilege IAM policy through an isolated `secrets-broker` with per-service allowlists. Never write real secrets to persistent `.env` files, Compose environment blocks, Terraform state, cloud-init, logs, command arguments, or Git.
 7. **Recovery & Bitwarden:** Export Vault secrets to an `age`-encrypted recovery archive using only the `age` **public** key on the VM. Keep the `age` private key and Restic repository passwords strictly in the owner's personal Bitwarden vault (plus offline emergency copy). Never grant the VM or coding agents access to Bitwarden.
 8. **Backups:** Two independent offsite Restic repositories (Google Drive + MEGA, or Koofr replacing MEGA if unreliable) plus an independent local Restic repository on the Windows PC. Do not rely on OCI Object Storage or GitHub as complete disaster recovery.
-9. **Windows administration:** PowerShell scripts only (`setup/*.ps1`), compatible with Windows PowerShell 5.1+. Do not add a Windows installer/MSI, custom GUI, or WSL/Bash requirement for Windows operators.
+9. **Windows administration:** Bash scripts (`setup/*.sh`), compatible with WSL, Git Bash, or native Linux/macOS. Do not add a Windows installer/MSI, custom GUI. Windows operators can use Git Bash or WSL.
 10. **Playwright:** Optional on-demand specialist container (`worker-browser`, non-root, no Docker socket, SSRF-protected) for explicitly assigned UI workflows only. Prefer search APIs and direct HTTP retrieval for research. Never automate consumer AI chat websites or harvest login cookies/OAuth tokens.
 
 ## Required Coding-Agent Rules
