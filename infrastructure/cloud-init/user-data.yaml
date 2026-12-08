@@ -53,4 +53,3 @@ write_files:
     owner: ubuntu:ubuntu
 
 final_message: "Eidolon VM cloud-init complete. Tailscale enrollment: check 'tailscale status' on the VM."
-EOF

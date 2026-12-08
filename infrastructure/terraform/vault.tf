@@ -38,4 +38,3 @@ resource "oci_vault_secret" "discord_bot_token" {
     "Managed" = "terraform"
   }
 }
-EOF

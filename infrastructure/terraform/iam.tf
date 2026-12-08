@@ -23,4 +23,3 @@ resource "oci_identity_policy" "eidolon_vault_read" {
     "Managed" = "terraform"
   }
 }
-EOF

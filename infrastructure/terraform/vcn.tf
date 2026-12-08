@@ -67,4 +67,3 @@ resource "oci_core_subnet" "eidolon" {
   dns_label                 = "eidolon"
   prohibit_public_ip_on_vnic = false
 }
-EOF

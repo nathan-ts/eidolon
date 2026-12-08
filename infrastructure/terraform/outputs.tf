@@ -33,4 +33,3 @@ output "dynamic_group_id" {
   description = "Dynamic Group OCID"
   value       = oci_identity_dynamic_group.eidolon_vm.id
 }
-EOF
