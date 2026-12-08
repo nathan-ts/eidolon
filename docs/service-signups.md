@@ -55,11 +55,12 @@ After completing OCI account setup and CLI authentication:
    ```
 4. **Review the plan (no changes made):**
    ```bash
-   terraform plan
+   ./plan.sh    # or .\plan.ps1 on Windows
    ```
+   This saves a timestamped plan to `plans/` and prints the exact `terraform apply` command.
 5. **Apply (requires explicit approval):**
    ```bash
-   terraform apply
+   terraform apply plans/plan-<timestamp>.tfplan
    ```
    > **Approval gate:** Review the plan output carefully before typing `yes`. This creates cloud resources (VM, VCN, Vault, IAM). No money is spent on Always Free tier, but Oracle can reclaim idle VMs.
 
