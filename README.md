@@ -92,7 +92,7 @@ Your Windows PC is the control, setup, and recovery machine (no Linux VM or WSL 
 
 ## 6. Quick Start (Windows PowerShell)
 
-1. **Open PowerShell** in this repository folder (for example, `cd C:\path\to\9muses`).
+1. **Open PowerShell** in this repository folder (for example, `cd C:\path\to\eidolon`).
 2. **Run the read-only preflight check** (makes no changes, creates no cloud resources):
    ```powershell
    .\setup\preflight.ps1
