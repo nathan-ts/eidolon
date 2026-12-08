@@ -40,7 +40,6 @@ if (-not $psOk) { $allOk = $false }
 
 # Required CLI tools
 $tools = @(
-    @{ Name = "Git"; Id = "git"; InstallUrl = "https://git-scm.com/download/win" },
     @{ Name = "Terraform"; Id = "terraform"; InstallUrl = "https://developer.hashicorp.com/terraform/downloads" },
     @{ Name = "OCI CLI"; Id = "oci"; InstallUrl = "https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/cliinstall.htm" },
     @{ Name = "Tailscale"; Id = "tailscale"; InstallUrl = "https://tailscale.com/download/windows" },
@@ -82,11 +81,6 @@ function Test-OCI-Auth {
     if (-not $oci) { return $false }
     return (Test-Path (Join-Path $env:USERPROFILE ".oci" "config"))
 }
-function Test-GitHub-Auth {
-    if (-not (Get-Command "ssh" -ErrorAction SilentlyContinue)) { return $false }
-    $out = & ssh -T -o BatchMode=yes -o ConnectTimeout=5 git@github.com 2>&1
-    return ($out -match "successfully authenticated|Hi ")
-}
 function Test-Tailscale-Enrolled {
     if (-not (Get-Command "tailscale" -ErrorAction SilentlyContinue)) { return $false }
     $out = & tailscale status 2>&1
@@ -97,10 +91,8 @@ Write-Host ""
 Write-Host "Required manual setup (account owner steps):" -ForegroundColor Yellow
 $manualChecks = @(
     @{ Label = "OCI account + home region selected and OCI CLI authenticated"; Check = { Test-OCI-Auth }; Hint = "Run `oci session authenticate`" },
-    @{ Label = "GitHub private repository + deploy key or fine-grained PAT created"; Check = { Test-GitHub-Auth }; Hint = "Add deploy key or PAT to GitHub repo settings" },
     @{ Label = "Discord bot application created, bot added to private server, bot token saved locally"; Check = { $false }; Hint = "Create bot at https://discord.com/developers/applications" },
-    @{ Label = "Tailscale tailnet created; Windows PC and Android phone enrolled"; Check = { Test-Tailscale-Enrolled }; Hint = "Run `tailscale up` on each device" },
-    @{ Label = "Bitwarden recovery vault created (age private key + Restic passwords stored here)"; Check = { $false }; Hint = "Create vault at https://vault.bitwarden.com" }
+    @{ Label = "Tailscale tailnet created; Windows PC and Android phone enrolled"; Check = { Test-Tailscale-Enrolled }; Hint = "Run `tailscale up` on each device" }
 )
 $manualMissing = 0
 foreach ($m in $manualChecks) {

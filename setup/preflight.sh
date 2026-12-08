@@ -45,7 +45,6 @@ fi
 
 # Required CLI tools
 tools=(
-    "Git:git:https://git-scm.com/download/win"
     "Terraform:terraform:https://developer.hashicorp.com/terraform/downloads"
     "OCI CLI:oci:https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/cliinstall.htm"
     "Tailscale:tailscale:https://tailscale.com/download/windows"
@@ -102,12 +101,6 @@ test_oci_auth() {
     return 1
 }
 
-test_github_auth() {
-    if ! command -v ssh >/dev/null 2>&1; then return 1; fi
-    if ssh -T -o BatchMode=yes -o ConnectTimeout=5 git@github.com 2>&1 | grep -Eqi "successfully authenticated|hi "; then return 0; fi
-    return 1
-}
-
 test_tailscale_enrolled() {
     if ! command -v tailscale >/dev/null 2>&1; then return 1; fi
     if tailscale status 2>&1 | grep -Eqi "active|running"; then return 0; fi
@@ -116,10 +109,8 @@ test_tailscale_enrolled() {
 
 manual_checks=(
     "OCI account + home region selected and OCI CLI authenticated|test_oci_auth|Run \`oci session authenticate\`"
-    "GitHub private repository + deploy key or fine-grained PAT created|test_github_auth|Add deploy key or PAT to GitHub repo settings"
     "Discord bot application created, bot added to private server, bot token saved locally|__always_false|Create bot at https://discord.com/developers/applications"
     "Tailscale tailnet created; Windows PC and Android phone enrolled|test_tailscale_enrolled|Run \`tailscale up\` on each device"
-    "Bitwarden recovery vault created (age private key + Restic passwords stored here)|__always_false|Create vault at https://vault.bitwarden.com"
 )
 
 __always_false() { return 1; }
