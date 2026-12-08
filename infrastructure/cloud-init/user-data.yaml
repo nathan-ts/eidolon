@@ -1,0 +1,56 @@
+#cloud-config
+# infrastructure/cloud-init/user-data.yaml
+# Cloud-init for Eidolon OCI VM (Ubuntu 22.04 ARM64)
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - docker.io
+  - docker-compose-plugin
+  - tailscale
+  - age
+  - restic
+  - rclone
+  - git
+  - curl
+  - jq
+  - python3
+  - python3-pip
+
+runcmd:
+  # Enable Docker
+  - systemctl enable docker
+  - systemctl start docker
+  - usermod -aG docker ubuntu
+
+  # Install OCI CLI (for secrets-broker runtime, uses Instance Principal)
+  - |
+    bash -c "$(curl -L https://raw.githubusercontent.com/oracle/oci-cli/master/scripts/install/install.sh)" -- --accept-all-defaults --install-dir /opt/oci-cli --exec-dir /usr/local/bin
+
+  # Install Tailscale (enrollment via auth key passed in metadata)
+  - |
+    curl -fsSL https://tailscale.com/install.sh | sh
+  - |
+    if [ -n "${tailscale_auth_key}" ]; then
+      tailscale up --authkey="${tailscale_auth_key}" --hostname=eidolon-vm
+    fi
+
+  # Create application directories
+  - mkdir -p /opt/eidolon /opt/eidolon/secrets /opt/eidolon/data
+  - chown -R ubuntu:ubuntu /opt/eidolon
+
+  # Set up Docker Compose directory
+  - mkdir -p /opt/eidolon/compose
+  - chown -R ubuntu:ubuntu /opt/eidolon/compose
+
+write_files:
+  - path: /opt/eidolon/.env.placeholder
+    content: |
+      # Placeholder — secrets are injected by secrets-broker at runtime.
+      # Do NOT store real secrets in this file.
+    permissions: '0600'
+    owner: ubuntu:ubuntu
+
+final_message: "Eidolon VM cloud-init complete. Tailscale enrollment: check 'tailscale status' on the VM."
+EOF

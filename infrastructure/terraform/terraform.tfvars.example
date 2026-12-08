@@ -1,0 +1,13 @@
+# infrastructure/terraform/terraform.tfvars.example
+# Copy to terraform.tfvars and fill in your values.
+# NEVER commit terraform.tfvars (contains secrets).
+
+tenancy_ocid     = "ocid1.tenancy.oc1..aaaaaaa..."
+user_ocid        = "ocid1.user.oc1..aaaaaaa..."
+fingerprint      = "xx:xx:xx:..."
+private_key_path = "~/.oci/oci_api_key.pem"
+region           = "ca-toronto-1"
+compartment_id   = "ocid1.tenancy.oc1..aaaaaaa..."  # Use tenancy OCID for root compartment
+ssh_public_key   = "ssh-ed25519 AAAA... user@host"
+tailscale_auth_key = ""  # One-time auth key from Tailscale admin console
+EOF
