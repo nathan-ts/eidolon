@@ -71,13 +71,15 @@ foreach ($f in $requiredFiles) {
     if (-not $exists) { $allOk = $false }
 }
 
-function Test-Discord-Bot-Setup {
-    $response = Read-Host "Have you completed Discord bot setup? (y/N)"
-    return ($response -eq "y" -or $response -eq "Y")
-}
+function Test-OCI-Auth {
     $oci = Get-Command "oci" -ErrorAction SilentlyContinue
     if (-not $oci) { return $false }
     return (Test-Path (Join-Path $env:USERPROFILE ".oci" "config"))
+}
+
+function Test-Discord-Bot-Setup {
+    $response = Read-Host "Have you completed Discord bot setup? (y/N)"
+    return ($response -eq "y" -or $response -eq "Y")
 }
 function Test-Tailscale-Enrolled {
     if (-not (Get-Command "tailscale" -ErrorAction SilentlyContinue)) { return $false }
