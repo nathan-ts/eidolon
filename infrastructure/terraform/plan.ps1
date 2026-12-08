@@ -34,6 +34,3 @@ Write-Host "  Text:   $textFile"
 Write-Host ""
 Write-Host "To apply: terraform apply $planFile"
 Write-Host "To commit: git add $textFile; git commit -m 'Terraform plan $timestamp'"
-Write-Host ""
-Write-Host "=== Apply ===" -ForegroundColor Cyan
-terraform apply $planFile
