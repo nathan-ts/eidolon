@@ -2,7 +2,17 @@
 
 This repository implements the self-hosted personal agent platform. The authoritative spec lives in the separate working directory (`/home/nathan/9muses/tech-specs.md`) and is not tracked here; only implemented, tested, and shipped work is recorded in this repo.
 
-## Mandatory Architecture Decisions (Do Not Reverse)
+## Cross-Repo Coordination
+
+Development on the Eidolon project spans two repos:
+- **Public repo** (`eidolon`): implementation, tested code, and release documentation.
+- **Private repo** (`agent-memory`): project planning, architecture, decisions, progress, and to-dos in `shared/eidolon/`; plus agent-specific durable artifacts (e.g., `kilo/` for Kilo Code notes).
+
+When working on Eidolon tasks, update the corresponding notes in `agent-memory`:
+- Shared project state → `shared/eidolon/` (PROGRESS.md, TODO.md, DECISIONS.md, etc.)
+- Agent-specific working notes → your agent folder (e.g., `kilo/`)
+
+Commit and push agent-memory changes whenever meaningful updates are made. Do not leave durable artifacts only in chat memory.
 
 1. **Primary chat interface:** Discord only (Android and Windows official Discord apps). Do **not** deploy Open WebUI, a custom web chat, a custom Android app, or a Windows chat app.
 2. **Primary agent runtime:** OpenClaw (pinned tested release, ARM64, Tailscale-only, least privilege). Do **not** install Hermes as a parallel co-primary runtime. Use project-specific services only where OpenClaw lacks required durability, secrets brokerage, backup orchestration, approvals, or integrations.
