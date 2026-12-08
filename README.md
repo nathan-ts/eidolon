@@ -121,10 +121,10 @@ Your Windows PC is the control, setup, and recovery machine (no Linux VM or WSL 
 
 ## 8. Teardown (How to Stop & Delete Cloud Resources)
 
-*(Full automated script `.\setup\destroy.sh` will be delivered with Terraform in Phase 3.)*
+*(Full automated script `.\setup\destroy.ps1` will be delivered with Terraform in Phase 3.)*
 
 When you want to delete all Oracle Cloud resources created by this project:
-1. Run `.\setup\destroy.sh` (or `terraform destroy` inside `infrastructure/terraform/`) and review the exact list of resources to be deleted.
+1. Run `.\setup\destroy.ps1` (or `terraform destroy` inside `infrastructure/terraform/`) and review the exact list of resources to be deleted.
 2. Confirm destruction explicitly when prompted.
 3. Log in to the [Oracle Cloud Console](https://cloud.oracle.com/) and verify that the Compute instance, Boot Volume, VCN, and Vault secrets show as **Terminated / Deleted** so no orphaned storage or resources remain.
 
@@ -132,11 +132,11 @@ When you want to delete all Oracle Cloud resources created by this project:
 
 ## 9. Disaster Recovery (Rebuilding After VM Loss)
 
-*(Full automated script `.\setup\recover.sh` will be delivered in Phase 12/15.)*
+*(Full automated script `.\setup\recover.ps1` will be delivered in Phase 12/15.)*
 
 Because Oracle can reclaim an idle Always Free VM, recovery assumes the old VM and its disk are completely gone:
 1. Sign in to **Bitwarden** to retrieve your Restic repository password and your `age` private recovery key (never stored on the server).
 2. Authenticate your Windows PC to **OCI** and **Tailscale**.
-3. Run `.\setup\recover.sh` and pick a backup source (**Google Drive**, **MEGA/Koofr**, or your **Windows local backup**).
+3. Run `.\setup\recover.ps1` and pick a backup source (**Google Drive**, **MEGA/Koofr**, or your **Windows local backup**).
 4. Review and approve the Terraform plan to recreate the OCI VM, network, and Vault.
 5. The recovery workflow restores your encrypted secrets into the new OCI Vault, restores PostgreSQL and OpenClaw memory/state, re-enrolls Tailscale, and runs smoke tests before reporting success.
