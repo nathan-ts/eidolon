@@ -13,6 +13,7 @@ Some setup steps cannot—and should not—be automated by scripts or AI agents:
 - **Verification:** Credit/debit card and phone verification are normally required at signup for identity protection even for Always Free accounts.
 - **Setup notes:**
   - Pick your **Home Region** carefully—Always Free Compute, Block Volume, and Vault resources must live in your home region and the home region cannot be changed later.
+  - **Capacity warning:** A1 Flex (ARM64) instances are frequently out of capacity in popular regions (e.g., `us-ashburn-1`, `ca-toronto-1`). If you haven't selected a home region yet, check OCI Console → Compute → Create Instance → select `VM.Standard.A1.Flex` to see which regions currently have availability before committing. Once a home region is selected, it cannot be changed.
   - Check **Governance & Administration -> Limits, Quotas and Usage** in the Console to confirm Always Free A1 (`VM.Standard.A1.Flex`) and Vault limits in your tenancy.
   - Do **not** upgrade to a paid plan or enable billable services without understanding compartment quotas and budget alerts.
 - **Local CLI authorization:** Install OCI CLI on Windows and run `oci session authenticate` (or configure API signing key via `oci setup config` without sharing private keys).
@@ -63,6 +64,7 @@ After completing OCI account setup and CLI authentication:
    terraform apply plans/plan-<timestamp>.tfplan
    ```
    > **Approval gate:** Review the plan output carefully before typing `yes`. This creates cloud resources (VM, VCN, Vault, IAM). No money is spent on Always Free tier, but Oracle can reclaim idle VMs.
+   > **Capacity note:** A1 Flex instances are frequently out of capacity. If `terraform apply` fails with "Out of host capacity", retry periodically — all other resources are already created and will be skipped. Use a retry loop: `while ! terraform apply -auto-approve; do sleep 300; done`
 
 ### 2. GitHub
 - **Purpose:** Private repository for platform code + separate private `agent-memory` repository for shared Markdown notes.
