@@ -79,7 +79,7 @@ See [`docs/service-signups.md`](docs/service-signups.md) for step-by-step instru
 Your Windows PC is the control, setup, and recovery machine (no Linux VM or WSL is required for normal operation):
 
 - **OS:** Windows 10 or Windows 11 (64-bit) with built-in **Windows PowerShell 5.1+** (or PowerShell 7+).
-- **Software checked by `preflight.sh`:**
+- **Software checked by `preflight.ps1` / `preflight.sh`:**
   - `git` (version control)
   - `terraform` (cloud infrastructure provisioning)
   - `oci` (Oracle Cloud CLI)
@@ -95,17 +95,17 @@ Your Windows PC is the control, setup, and recovery machine (no Linux VM or WSL 
 1. **Open PowerShell** in this repository folder (for example, `cd C:\path\to\eidolon`).
 2. **Run the read-only preflight check** (makes no changes, creates no cloud resources):
    ```powershell
-   .\setup\preflight.sh
+   .\setup\preflight.ps1
    ```
    This inspects your OS, PowerShell version, disk space, and installed tools, and tells you exactly what is missing.
 3. **Follow the account signup checklist** in [`docs/service-signups.md`](docs/service-signups.md).
 4. **Launch the guided setup wizard** (Phase 1 currently runs preflight and shows upcoming phases; provisioning phases will prompt for confirmation once implemented in Phases 3+):
    ```powershell
-   .\setup\setup.sh
+   .\setup\setup.ps1
    ```
    To preview what the wizard will check without changing anything:
    ```powershell
-   .\setup\setup.sh -WhatIf
+   .\setup\setup.ps1 -WhatIf
    ```
 
 ---
@@ -116,7 +116,6 @@ Your Windows PC is the control, setup, and recovery machine (no Linux VM or WSL 
 - [`docs/architecture.md`](docs/architecture.md) — System design, OpenClaw-native vs. custom services breakdown, and the 15-phase roadmap.
 - [`docs/decision-log.md`](docs/decision-log.md) — Verified technical facts, official doc checks, and architectural decisions.
 - [`AGENTS.md`](AGENTS.md) — Strict rules for AI coding agents working in this repository.
-- [`tech-specs.md`](tech-specs.md) — Full authoritative project specification.
 
 ---
 
