@@ -34,9 +34,12 @@ Use PostgreSQL JSONB for variable-shaped provider responses, tool arguments/resu
 ### Managed PostgreSQL is an optional hosting choice
 
 Candidate managed services:
-- **Neon Free:** PostgreSQL-compatible managed database. Current free allowance is limited by storage, compute-hours and network transfer, and compute scales to zero after inactivity. This can suit a low-activity prototype but requires reconnect handling, quota monitoring, and independent backups.
-- **Supabase Free:** another managed PostgreSQL option. Check current database-size, pausing, backup, and egress limitations before selecting it.
-- **Self-hosted PostgreSQL:** remains the portability target for OCI or a future local Linux/Windows machine using Docker.
+- **Neon Free:** database-focused managed PostgreSQL. Current allowance: 1 GB per project, 100 compute-unit hours per project/month, and 5 GB public network transfer per project/month. Compute scales to zero after 5 minutes idle and resumes on connection. Good for intermittent workloads, but enforce reconnect handling and monitor compute/transfer quotas.
+- **Supabase Free:** managed PostgreSQL bundled with APIs, Auth, Storage and Realtime. Current allowance: 500 MB database, 5 GB egress and 1 GB file storage; free projects may pause after 7 days of low database activity. No automatic database backups on Free. Prefer it when the integrated backend features are useful, not merely to host PostgreSQL.
+- **Aiven Free PostgreSQL:** a conventional managed PostgreSQL service with 1 CPU, 1 GB RAM and 1 GB storage, no time limit and no credit card requirement. It is single-node, limited to 20 connections, has no connection pooling or SLA, and may power off services after inactivity. Useful as a third provider/backup candidate, but its small storage and inactivity policy limit production suitability.
+- **Self-hosted PostgreSQL:** remains the portability target for OCI or a future local Linux/Windows machine using Docker. The application must use standard PostgreSQL features and portable migrations, not provider-specific APIs.
+
+These are ongoing free plans, not contractual guarantees that a provider will offer the same plan forever. Recheck terms and quotas before deployment. For Eidolon, Neon is the best initial database-only candidate; Supabase is preferred only if its additional backend features materially replace other components; Aiven is a useful alternative but not the default for a continuously available task ledger.
 
 Do not make core correctness depend on Neon branching, Supabase Auth, proprietary extensions, or provider-specific SDK APIs. Use standard PostgreSQL, versioned SQL migrations, configurable connection strings, connection pooling/reconnect logic, and portable pg_dump/pg_restore backups. Test a clean restore into a local PostgreSQL container.
 
@@ -58,8 +61,9 @@ These are candidates to evaluate, not approved or deployed dependencies. Recheck
 
 | Service | Candidate | Potential off-VM role | Limitations |
 |---|---|---|---|
-| PostgreSQL | Neon Free | Managed operational database | Compute-hour, storage and egress quotas; scale-to-zero; connection/reconnect handling required. |
-| PostgreSQL | Supabase Free | Alternative managed database | Free database size, project pausing and backup limitations; avoid Supabase-specific coupling. |
+| PostgreSQL | Neon Free | Managed operational database | 1 GB/project, 100 CU-hours/project/month, 5 GB public transfer/project/month; compute scales to zero after 5 minutes; reconnect handling required. |
+| PostgreSQL | Supabase Free | Alternative managed database + optional Auth/API/Storage/Realtime | 500 MB database, 5 GB egress, 1 GB file storage; projects pause after 7 days of low activity; no automatic Free-plan backups. |
+| PostgreSQL | Aiven Free | Alternative conventional managed PostgreSQL | 1 CPU, 1 GB RAM, 1 GB storage; max 20 connections, no pooling/SLA; may power off after inactivity. |
 | Discord HTTP interactions | Cloudflare Workers | Stateless command/component endpoint | Only suitable if required Discord features can use HTTP interactions; not a persistent Gateway bot. |
 | Queue dispatch | Cloudflare Queues | Deliver task-dispatch messages to the core host | Transport only; 24-hour retention on Free plan; PostgreSQL remains authoritative. |
 | Static assets | Cloudflare Pages | Optional static docs/assets | Not required for the Discord-only primary interface. |
@@ -170,3 +174,43 @@ The phase sequence remains subject to the private project decision log. Phase 3 
 - Provider quota exhaustion is tracked separately from transient service failures.
 - All routing decisions are observable and auditable.
 - Free and paid API keys/deployments are separated; paid deployments are disabled by default.
+
+
+---
+
+## 9. OCI Free Tier versus Pay As You Go Account
+
+### Recommendation: consider upgrading the account, not the compute resource
+
+OCI Pay As You Go (PAYG) account status is compatible with continued use of Always Free resources. Oracle's current documentation states that Always Free resources remain free for the life of the account, whether the account is Free Tier or paid. The Ampere A1 Always Free allowance remains the first 1,500 OCPU-hours and 9,000 GB-hours per month, equivalent to 2 OCPUs and 12 GB RAM continuously for a full month. Always Free block-volume storage is limited to 200 GB across the tenancy.
+
+Official references:
+- [OCI Always Free resources and capacity guidance](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
+- [Oracle Cloud Free Tier FAQ](https://www.oracle.com/cloud/free/faq/)
+
+### Will PAYG allocate an instance faster?
+
+A PAYG account has different capacity limits and access to additional Compute resource types. Oracle explicitly suggests upgrading to PAYG or another paid account type as an option when an Always Free instance cannot be created because of out-of-host-capacity errors.
+
+However:
+- Oracle publishes no guaranteed allocation time or provisioning priority for PAYG accounts.
+- There is no official evidence that upgrading makes the same Always Free A1 shape provision in a predictable number of minutes or hours.
+- PAYG may improve the chance of obtaining compute by making paid shapes and capacity pools available, but those resources incur charges unless they are within Always Free allowances.
+- Oracle's published guidance says free capacity shortages can last several days. Trying another availability domain (where available) or waiting/retrying may still be necessary.
+
+Therefore, describe PAYG as a possible capacity-access improvement, **not** a one-day provisioning guarantee. Do not budget or promise a specific speed-up.
+
+### Can PAYG remain $0/month?
+
+Yes, provided every resource and usage dimension stays within Always Free entitlements. Account upgrade alone does not convert eligible Always Free resources into paid resources. The A1 instance can remain $0 at up to 2 OCPUs and 12 GB RAM, provided it is created as an Always Free-eligible resource in the home region and total monthly usage remains within the allowance.
+
+PAYG does create financial exposure if additional paid resources or usage are provisioned. In particular:
+- Do not resize A1 beyond the Always Free allowance.
+- Do not create non-Always-Free compute shapes, paid database services, paid networking, or other chargeable resources without explicit approval.
+- Keep total block-volume usage within the 200 GB Always Free allowance; remember each A1 boot volume has a 47 GB minimum.
+- Check that each resource is explicitly marked Always Free eligible and inspect actual usage/billing after provisioning.
+- Use compartment quotas and restrictive IAM policies as preventive controls where supported. Configure budget alerts as monitoring, not as a hard spending cap; alerts alone do not guarantee that charges cannot occur.
+- Keep paid fallback infrastructure disabled in Terraform by default. Require explicit approval for any resource that could exceed Always Free limits.
+
+**Architecture decision:** retain OCI Always Free A1 as the target compute shape. Document account upgrade to PAYG as an optional operator decision if Always Free capacity blocks initial provisioning. The deployment must remain $0-capable on the Always Free resource set and must not silently fall back to paid compute. PAYG account status is not itself an instruction to deploy paid resources.
+
