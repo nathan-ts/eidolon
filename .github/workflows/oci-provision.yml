@@ -24,16 +24,19 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup OCI CLI
-        uses: oracle/setup-oci-cli@v1.3.0
-        with:
-          config: |
-            [DEFAULT]
-            user=${{ secrets.OCI_USER_OCID }}
-            fingerprint=${{ secrets.OCI_FINGERPRINT }}
-            key_file=/home/runner/.oci/oci_api_key.pem
-            tenancy=${{ secrets.OCI_TENANCY_OCID }}
-            region=${{ secrets.OCI_REGION }}
-          privateKey: ${{ secrets.OCI_PRIVATE_KEY_PEM }}
+        run: |
+          python3 -m pip install --quiet oci-cli
+          mkdir -p ~/.oci
+          printf "%s\n" "${{ secrets.OCI_PRIVATE_KEY_PEM }}" > ~/.oci/oci_api_key.pem
+          chmod 600 ~/.oci/oci_api_key.pem
+          cat <<EOF > ~/.oci/config
+          [DEFAULT]
+          user=${{ secrets.OCI_USER_OCID }}
+          fingerprint=${{ secrets.OCI_FINGERPRINT }}
+          key_file=/home/runner/.oci/oci_api_key.pem
+          tenancy=${{ secrets.OCI_TENANCY_OCID }}
+          region=${{ secrets.OCI_REGION }}
+          EOF
 
       - name: Download Terraform state from OCI Object Storage
         run: |
