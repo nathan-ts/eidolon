@@ -39,7 +39,12 @@ Candidate managed services:
 - **Aiven Free PostgreSQL:** a conventional managed PostgreSQL service with 1 CPU, 1 GB RAM and 1 GB storage, no time limit and no credit card requirement. It is single-node, limited to 20 connections, has no connection pooling or SLA, and may power off services after inactivity. Useful as a third provider/backup candidate, but its small storage and inactivity policy limit production suitability.
 - **Self-hosted PostgreSQL:** remains the portability target for OCI or a future local Linux/Windows machine using Docker. The application must use standard PostgreSQL features and portable migrations, not provider-specific APIs.
 
-These are ongoing free plans, not contractual guarantees that a provider will offer the same plan forever. Recheck terms and quotas before deployment. For Eidolon, Neon is the best initial database-only candidate; Supabase is preferred only if its additional backend features materially replace other components; Aiven is a useful alternative but not the default for a continuously available task ledger.
+These are ongoing free plans, not contractual guarantees that a provider will offer the same plan forever. Recheck terms and quotas before deployment. The best choice depends on the workload:
+- **Neon** is the better fit for intermittent/low-duty-cycle access and a database-only service, provided the workload stays within 100 CU-hours/month. A 0.25 CU compute consumes that allowance after about 400 active hours, so it is not automatically suitable for a continuously busy database.
+- **Supabase** may be preferable for a continuously used, low-volume database if 500 MB is sufficient and normal activity prevents the 7-day inactivity pause. It has no Neon-style monthly compute-hour quota on the Free plan, but the shared 500 MB compute, storage, egress, pause policy and lack of automatic backups are material constraints.
+- **Aiven** offers a conventional 1 GB RAM / 1 GB storage node, but inactivity power-off, 20-connection limit and lack of pooling/SLA make it a constrained alternative.
+
+For Eidolon, evaluate Neon and Supabase against measured database activity and storage before choosing. Keep the database provider replaceable and always maintain independent backups. A free plan is a cost target, not a reliability or permanence guarantee.
 
 Do not make core correctness depend on Neon branching, Supabase Auth, proprietary extensions, or provider-specific SDK APIs. Use standard PostgreSQL, versioned SQL migrations, configurable connection strings, connection pooling/reconnect logic, and portable pg_dump/pg_restore backups. Test a clean restore into a local PostgreSQL container.
 
