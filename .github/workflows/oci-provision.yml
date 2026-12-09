@@ -2,7 +2,7 @@ name: OCI A1 Provision Retry
 
 on:
   schedule:
-    - cron: "*/3 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 jobs:
