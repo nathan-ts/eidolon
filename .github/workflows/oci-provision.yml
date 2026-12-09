@@ -66,29 +66,20 @@ jobs:
       - name: Terraform Init
         run: terraform init
 
-      - name: Bounded Terraform Apply on Capacity Error
+      - name: Terraform Apply
         run: |
-          end_time=$((SECONDS + 120))
-          while [ "$SECONDS" -lt "$end_time" ]; do
-            set +e
-            terraform apply -auto-approve -no-color 2>&1 | tee /tmp/tf_apply.log
-            rc=${PIPESTATUS[0]}
-            set -e
-
-            if [ "$rc" -eq 0 ]; then
-              echo "Instance provisioned successfully."
-              break
+          set +e
+          terraform apply -auto-approve -no-color 2>&1 | tee /tmp/tf_apply.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            if grep -q "Out of host capacity" /tmp/tf_apply.log; then
+              echo "Out of host capacity; will retry on next scheduled run."
+              exit 0
             fi
-
-            if ! grep -q "Out of host capacity" /tmp/tf_apply.log; then
-              echo "Non-capacity error detected; stopping retry loop."
-              exit "$rc"
-            fi
-
-            delay=$((60 + RANDOM % 4))
-            echo "Out of host capacity; sleeping ${delay}s..."
-            sleep "$delay"
-          done
+            exit "$rc"
+          fi
+          echo "Instance provisioned successfully."
 
       - name: Upload Terraform state to OCI Object Storage
         if: always()
