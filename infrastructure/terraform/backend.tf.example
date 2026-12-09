@@ -1,0 +1,16 @@
+# Copy to backend.tf (gitignored) and configure your OCI Object Storage bucket.
+# Terraform state MUST be remote for CI runs, since each GitHub Actions
+# runner is ephemeral.
+terraform {
+  backend "s3" {
+    # OCI Object Storage S3-compatible endpoint
+    endpoint                    = "https://<namespace>.compat.objectstorage.ca-toronto-1.oraclecloud.com"
+    region                     = "ca-toronto-1"
+    bucket                     = "eidolon-tfstate"
+    key                        = "terraform.tfstate"
+    skip_region_validation     = true
+    skip_credentials_validation = true
+    skip_metadata_api_check    = true
+    force_path_style           = true
+  }
+}

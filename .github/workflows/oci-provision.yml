@@ -1,0 +1,98 @@
+name: OCI A1 Provision Retry
+
+on:
+  schedule:
+    - cron: "*/3 * * * *"
+  workflow_dispatch:
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OCI_CLI_USER: ${{ secrets.OCI_USER_OCID }}
+      OCI_CLI_TENANCY: ${{ secrets.OCI_TENANCY_OCID }}
+      OCI_CLI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+      OCI_CLI_KEY_CONTENT: ${{ secrets.OCI_PRIVATE_KEY_PEM }}
+      OCI_CLI_REGION: ${{ secrets.OCI_REGION }}
+    defaults:
+      run:
+        working-directory: infrastructure/terraform
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup OCI CLI
+        uses: oracle/setup-oci-cli@v1.3.0
+        with:
+          config: |
+            [DEFAULT]
+            user=${{ secrets.OCI_USER_OCID }}
+            fingerprint=${{ secrets.OCI_FINGERPRINT }}
+            key_file=/home/runner/.oci/oci_api_key.pem
+            tenancy=${{ secrets.OCI_TENANCY_OCID }}
+            region=${{ secrets.OCI_REGION }}
+          privateKey: ${{ secrets.OCI_PRIVATE_KEY_PEM }}
+
+      - name: Download Terraform state from OCI Object Storage
+        run: |
+          mkdir -p .terraform
+          oci os object get \
+            --namespace ${{ secrets.OCI_NAMESPACE }} \
+            --bucket-name eidolon-tfstate \
+            --name terraform.tfstate \
+            --file terraform.tfstate || echo "No existing state; starting fresh."
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Write terraform.tfvars
+        run: |
+          cat <<EOF > terraform.tfvars
+          tenancy_ocid     = "${{ secrets.OCI_TENANCY_OCID }}"
+          user_ocid        = "${{ secrets.OCI_USER_OCID }}"
+          fingerprint      = "${{ secrets.OCI_FINGERPRINT }}"
+          private_key_path = "/home/runner/.oci/oci_api_key.pem"
+          region           = "${{ secrets.OCI_REGION }}"
+          compartment_id   = "${{ secrets.OCI_TENANCY_OCID }}"
+          ssh_public_key   = "${{ secrets.SSH_PUBLIC_KEY }}"
+          tailscale_auth_key = "${{ secrets.TAILSCALE_AUTH_KEY }}"
+          EOF
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Bounded Terraform Apply on Capacity Error
+        run: |
+          end_time=$((SECONDS + 120))
+          while [ "$SECONDS" -lt "$end_time" ]; do
+            set +e
+            terraform apply -auto-approve -no-color 2>&1 | tee /tmp/tf_apply.log
+            rc=${PIPESTATUS[0]}
+            set -e
+
+            if [ "$rc" -eq 0 ]; then
+              echo "Instance provisioned successfully."
+              break
+            fi
+
+            if ! grep -q "Out of host capacity" /tmp/tf_apply.log; then
+              echo "Non-capacity error detected; stopping retry loop."
+              exit "$rc"
+            fi
+
+            delay=$((60 + RANDOM % 4))
+            echo "Out of host capacity; sleeping ${delay}s..."
+            sleep "$delay"
+          done
+
+      - name: Upload Terraform state to OCI Object Storage
+        if: always()
+        run: |
+          oci os object put \
+            --namespace ${{ secrets.OCI_NAMESPACE }} \
+            --bucket-name eidolon-tfstate \
+            --name terraform.tfstate \
+            --file terraform.tfstate \
+            --force
