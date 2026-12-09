@@ -33,7 +33,15 @@ Some setup steps cannot—and should not—be automated by scripts or AI agents:
   1. Run `oci session authenticate` (opens browser OAuth flow).
   2. Session token stored in `~/.oci/config` and `~/.oci/sessions/DEFAULT/`.
   3. Verify with: `oci iam region list --auth security_token`
-### Windows Prerequisites via Chocolatey (Recommended)
+### GitHub Actions Cron (External Trigger for OCI A1 Capacity Retry)
+- **Purpose:** Automates `terraform apply` retries for `VM.Standard.A1.Flex` capacity exhaustion, since OCI A1 capacity is frequently unavailable.
+- **Setup:**
+  1. Workflow file: `.github/workflows/oci-provision.yml` (runs every 5 minutes via `repository_dispatch`, with a built-in `*/5` cron fallback).
+  2. Add repository secrets under Settings → Secrets and variables → Actions: `OCI_USER_OCID`, `OCI_TENANCY_OCID`, `OCI_FINGERPRINT`, `OCI_PRIVATE_KEY_PEM`, `OCI_REGION`, `OCI_NAMESPACE`, `SSH_PUBLIC_KEY`, `TAILSCALE_AUTH_KEY`.
+  3. Terraform state is stored in OCI Object Storage bucket `eidolon-tfstate` (namespace `yzinm2tetduk`); the workflow downloads/uploads `terraform.tfstate` via the OCI CLI (no customer secret keys required).
+  4. Create a fine-grained PAT scoped to `nathan-ts/eidolon` with **Contents: Read and write** + **Actions: Read and write**.
+  5. Configure cron-job.org to POST to `https://api.github.com/repos/nathan-ts/eidolon/dispatches` with headers `Authorization: Bearer <PAT>`, `Content-Type: application/json`, `Accept: application/vnd.github+json` and body `{"event_type":"oci-provision"}` every 5 minutes.
+- **Revocation:** Revoke the PAT in GitHub Settings → Developer settings → Fine-grained tokens.
 
 Install all required tools on Windows using [Chocolatey](https://chocolatey.org/install):
 
