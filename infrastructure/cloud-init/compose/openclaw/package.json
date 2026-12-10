@@ -1,0 +1,15 @@
+{
+  "name": "openclaw",
+  "version": "1.0.0",
+  "description": "Eidolon Discord agent bot - LiteLLM client + git memory committer",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.15.3",
+    "node-fetch": "^2.7.0",
+    "simple-git": "^3.25.0",
+    "dotenv": "^16.4.5"
+  }
+}

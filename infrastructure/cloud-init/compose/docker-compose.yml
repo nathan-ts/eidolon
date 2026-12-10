@@ -1,0 +1,57 @@
+# NOTE: Secret env vars (DISCORD_BOT_TOKEN, CLIPROXYAPI_API_KEY) are injected
+# at runtime by the secrets-broker from OCI Vault per AGENTS.md rule 6. They
+# are never hardcoded here.
+services:
+  cliproxyapi:
+    image: node:20-slim
+    container_name: eidolon-cliproxyapi
+    working_dir: /app
+    command: |
+      sh -c "
+        apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null 2>&1;
+        curl -fsSL https://raw.githubusercontent.com/router-for-me/CLIProxyAPI/installer/cliproxyapi-installer | bash -s -- --yes 2>/dev/null || true;
+        cd ~/cliproxyapi || cd /root/cliproxyapi || true;
+        ./cli-proxy-api -antigravity-login 2>/dev/null || true;
+        exec ./cli-proxy-api
+      "
+    ports:
+      - "127.0.0.1:8317:8317"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8317
+      - CLIPROXYAPI_API_KEY=${CLIPROXYAPI_API_KEY}
+    restart: unless-stopped
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main
+    container_name: eidolon-litellm
+    ports:
+      - "127.0.0.1:4000:4000"
+    volumes:
+      - ./litellm_config.yaml:/app/config.yaml:ro
+    command: ["litellm", "--config", "/app/config.yaml"]
+    environment:
+      - LITELLM_LOCAL_MODEL_COST_MAP=false
+    extra_hosts:
+      - "host-gateway:172.17.0.1"
+    depends_on:
+      - cliproxyapi
+    restart: unless-stopped
+
+  openclaw:
+    container_name: eidolon-openclaw
+    build:
+      context: ./openclaw
+      dockerfile: Dockerfile
+    environment:
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
+      - LITELLM_BASE_URL=http://litellm:4000
+      - LITELLM_MODEL=${LITELLM_MODEL:-gpt-3.5-turbo}
+      - GIT_REPO=${GIT_REPO:-https://github.com/nathan-ts/agent-memory.git}
+      - GIT_SUBFOLDER=${GIT_SUBFOLDER:-openclaw}
+      - ALLOWED_USER_IDS=${ALLOWED_USER_IDS:-}
+    volumes:
+      - ./openclaw-data:/data
+    depends_on:
+      - litellm
+    restart: unless-stopped

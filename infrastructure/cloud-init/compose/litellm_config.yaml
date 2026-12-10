@@ -1,0 +1,16 @@
+model_list:
+  - model_name: antigravity-gemini-3.8-flash-high
+    litellm_params:
+      model: openai/gemini-3.8-flash-high
+      api_base: http://host-gateway:8317/v1
+      api_key: ${CLIPROXYAPI_API_KEY}
+      timeout: 60
+  - model_name: antigravity-gemini-3.1-flash-lite
+    litellm_params:
+      model: openai/gemini-3.1-flash-lite
+      api_base: http://host-gateway:8317/v1
+      api_key: ${CLIPROXYAPI_API_KEY}
+      timeout: 60
+
+general_settings:
+  request_timeout: 120
